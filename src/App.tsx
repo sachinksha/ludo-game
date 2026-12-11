@@ -5,6 +5,7 @@ import { JoinScreen } from './components/JoinScreen'
 import { MoreProjects } from './components/MoreProjects'
 import { PrivacySheet } from './components/PrivacySheet'
 import { ReportSheet } from './components/ReportSheet'
+import { Sheet } from './components/Sheet'
 import { SetupScreen } from './components/SetupScreen'
 import { useLudoGame } from './hooks/useLudoGame'
 import { parseInvite } from './net/invite'
@@ -32,7 +33,7 @@ export default function App() {
   const onlineError = useOnlineStore((s) => s.error)
   const startHosting = useOnlineStore((s) => s.startHosting)
   const openInvite = useOnlineStore((s) => s.openInvite)
-  const [sheet, setSheet] = useState<'privacy' | 'report' | null>(null)
+  const [sheet, setSheet] = useState<'privacy' | 'report' | 'projects' | null>(null)
 
   // An invite link opens the join screen.
   useEffect(() => {
@@ -69,6 +70,10 @@ export default function App() {
           Made by <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer">@sachinksha</a>
         </span>
         <span aria-hidden="true">·</span>
+        <button type="button" className="footer-link" onClick={() => setSheet('projects')}>
+          More by Sachin
+        </button>
+        <span aria-hidden="true">·</span>
         <button type="button" className="footer-link" onClick={() => setSheet('report')}>
           Report a problem
         </button>
@@ -79,6 +84,9 @@ export default function App() {
       </footer>
       <ReportSheet open={sheet === 'report'} onClose={() => setSheet(null)} />
       <PrivacySheet open={sheet === 'privacy'} onClose={() => setSheet(null)} />
+      <Sheet open={sheet === 'projects'} onClose={() => setSheet(null)} title="More by Sachin">
+        {sheet === 'projects' && <MoreProjects place="footer" heading={false} />}
+      </Sheet>
     </>
   )
 }
