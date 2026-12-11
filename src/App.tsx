@@ -1,15 +1,19 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { GameScreen } from './components/GameScreen'
 import { HostLobby } from './components/HostLobby'
 import { JoinScreen } from './components/JoinScreen'
+import { MoreProjects } from './components/MoreProjects'
+import { PrivacySheet } from './components/PrivacySheet'
+import { ReportSheet } from './components/ReportSheet'
 import { SetupScreen } from './components/SetupScreen'
 import { useLudoGame } from './hooks/useLudoGame'
 import { parseInvite } from './net/invite'
 import { useGameStore } from './store/gameStore'
 import { useOnlineStore } from './store/onlineStore'
 
+import { REPO_URL } from './telemetry'
+
 const PROFILE_URL = 'https://github.com/sachinksha'
-const REPO_URL = `${PROFILE_URL}/ludo-game`
 
 /**
  * Chooses the screen from the stores. A game in progress always wins, keyed by
@@ -28,6 +32,7 @@ export default function App() {
   const onlineError = useOnlineStore((s) => s.error)
   const startHosting = useOnlineStore((s) => s.startHosting)
   const openInvite = useOnlineStore((s) => s.openInvite)
+  const [sheet, setSheet] = useState<'privacy' | 'report' | null>(null)
 
   // An invite link opens the join screen.
   useEffect(() => {
@@ -43,12 +48,15 @@ export default function App() {
   else if (role === 'host') screen = <HostLobby />
   else
     screen = (
-      <SetupScreen
-        onStart={(configs, online) => (online ? void startHosting(configs) : start(configs))}
-        initial={lastConfigs}
-        busy={connecting}
-        error={onlineError}
-      />
+      <>
+        <SetupScreen
+          onStart={(configs, online) => (online ? void startHosting(configs) : start(configs))}
+          initial={lastConfigs}
+          busy={connecting}
+          error={onlineError}
+        />
+        <MoreProjects />
+      </>
     )
 
   return (
@@ -60,7 +68,17 @@ export default function App() {
         <span>
           Made by <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer">@sachinksha</a>
         </span>
+        <span aria-hidden="true">·</span>
+        <button type="button" className="footer-link" onClick={() => setSheet('report')}>
+          Report a problem
+        </button>
+        <span aria-hidden="true">·</span>
+        <button type="button" className="footer-link" onClick={() => setSheet('privacy')}>
+          Privacy
+        </button>
       </footer>
+      <ReportSheet open={sheet === 'report'} onClose={() => setSheet(null)} />
+      <PrivacySheet open={sheet === 'privacy'} onClose={() => setSheet(null)} />
     </>
   )
 }

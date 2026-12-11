@@ -35,6 +35,7 @@ https://ludo-game-flame.vercel.app/
 - [Bots](#bots)
 - [Architecture](#architecture)
 - [Testing](#testing)
+- [Analytics and bug reports](#analytics-and-bug-reports)
 - [Deploying](#deploying)
 - [Known limitations](#known-limitations)
 - [Learning guide](#learning-guide)
@@ -308,6 +309,16 @@ npm test
 - **UI:** setup choices (colours, online rules, no house rule switches), the app flow, the Game menu and its confirmations, Settings pausing the game, the bottom sheet, the rules text, 2-player games, the log and the win overlay.
 
 The network tests use an in-memory transport. Real WebRTC between two browsers has to be tested by hand: open the invite on a second device, or in a second browser.
+
+## Analytics and bug reports
+
+The live game sends anonymous usage data to [game-telemetry](https://github.com/sachinksha/game-telemetry), a small collector shared by my games (Cloudflare Workers + D1, free tier). It answers questions like: how many people play, from which countries and devices; which setups they choose (bots, pass-and-play or online, how many seats, which bot styles); whether games get finished and how long they take; who wins, by bot style; and where unfinished games stop.
+
+- **What is sent:** `game_start`, `game_end` and `game_leave` events with seats, bot styles, finishing order and timings, plus visits, the tab being hidden, and errors (each kind once, at most five a visit). One in five finished bot games also sends its record (the start position and every action), so it can be replayed. Every event carries the app version and the git commit it was built from, and the bot version (`BOT_VERSION` in `src/game/bot.ts`).
+- **What is not:** names typed for seats (they are replaced with P1, P2, …), cookies, accounts or IP addresses. The country comes from the request and the address is dropped.
+- **Off switch:** the footer's **Privacy** link. Nothing is sent in development, tests or automated browsers, or by browsers that send Do Not Track or Global Privacy Control.
+- **Bug reports:** the footer's **Report a problem** link sends a message, optionally with the current game attached, or falls back to a GitHub issue.
+- **Code:** `src/telemetry/`. `telemetry.ts` is copied from game-telemetry's `client/`; `gameEvents.ts` watches the game store and builds the events. Set `VITE_TELEMETRY_URL` to send elsewhere, or to an empty string to turn it off in a build.
 
 ## Deploying
 
